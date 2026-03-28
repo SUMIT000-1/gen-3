@@ -50,6 +50,44 @@ function StartupWorkspace() {
     }
 
     fetchWorkspaceData()
+
+    // 5. Setup Realtime Subscriptions
+    const messageSubscription = supabase
+      .channel('public:workspace_messages')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'workspace_messages', filter: `startup_id=eq.${id}` },
+        (payload) => {
+          setMessages(prev => {
+            // Avoid duplicates from optimistic UI
+            const exists = prev.some(m => m.id === payload.new.id || (m.text === payload.new.text && m.user_email === payload.new.user_email && !m.id))
+            if (!exists) return [...prev, payload.new]
+            // Update optimistic message with real database row
+            return prev.map(m => (!m.id && m.text === payload.new.text && m.user_email === payload.new.user_email) ? payload.new : m)
+          })
+        }
+      )
+      .subscribe()
+
+    const taskSubscription = supabase
+      .channel('public:workspace_tasks')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'workspace_tasks', filter: `startup_id=eq.${id}` },
+        (payload) => {
+          setTasks(prev => {
+            const exists = prev.some(t => t.id === payload.new.id || (t.text === payload.new.text && !t.id))
+            if (!exists) return [...prev, payload.new]
+            return prev.map(t => (!t.id && t.text === payload.new.text) ? payload.new : t)
+          })
+        }
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(messageSubscription)
+      supabase.removeChannel(taskSubscription)
+    }
   }, [id, user])
 
   const addTask = async () => {

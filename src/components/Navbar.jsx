@@ -48,13 +48,20 @@ function Navbar({ openSignup, openLogin }) {
           {user ? (
             // Logged-in state
             <>
-              <span className="text-sm text-gray-600">
-                Hi, {profile?.name || user.email}
+              <span className="text-sm text-gray-600 font-medium hidden sm:inline-block">
+                Hi, {profile?.name || user.email.split('@')[0]}
               </span>
 
               <button
+                onClick={() => navigate(profile?.role === "business" ? "/business" : "/employee")}
+                className="px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition text-sm font-bold shadow-sm"
+              >
+                Dashboard
+              </button>
+
+              <button
                 onClick={handleLogout}
-                className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition text-sm"
+                className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-100 transition text-sm font-medium"
               >
                 Logout
               </button>
