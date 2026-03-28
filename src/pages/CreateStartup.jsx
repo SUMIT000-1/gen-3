@@ -19,25 +19,12 @@ function CreateStartup() {
   const [stipend, setStipend] = useState("")
   const [teamSize, setTeamSize] = useState(1)
   const [resumeRequired, setResumeRequired] = useState(false)
-  const [requiredSkills, setRequiredSkills] = useState([])
-  const [skillInput, setSkillInput] = useState("")
   const [openRoles, setOpenRoles] = useState([])
   const [roleInput, setRoleInput] = useState("")
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState("")
   const [error, setError] = useState("")
 
-  const addSkill = () => {
-    if (!skillInput.trim()) return
-    if (!requiredSkills.includes(skillInput.trim())) {
-      setRequiredSkills([...requiredSkills, skillInput.trim()])
-    }
-    setSkillInput("")
-  }
-
-  const removeSkill = (indexToRemove) => {
-    setRequiredSkills(requiredSkills.filter((_, index) => index !== indexToRemove))
-  }
 
   const addRole = () => {
     if (!roleInput.trim()) return
@@ -77,7 +64,6 @@ function CreateStartup() {
           stipend: stipend,
           team_size: teamSize,
           resume_required: resumeRequired,
-          required_skills: requiredSkills, 
           open_roles: openRoles,
           founder_id: user?.id
         }
@@ -276,40 +262,6 @@ function CreateStartup() {
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Required Skills (Overall)</label>
-          <div className="flex gap-2 mb-3">
-            <input
-              type="text"
-              placeholder="e.g. React, UI Design"
-              value={skillInput}
-              onChange={(e) => setSkillInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addSkill()}
-              className="flex-1 border border-gray-300 p-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black"
-            />
-            <button
-              onClick={addSkill}
-              className="bg-gray-100 border border-gray-300 px-5 rounded-lg text-sm font-medium hover:bg-gray-200 transition"
-            >
-              Add
-            </button>
-          </div>
-          
-          <div className="flex flex-wrap gap-2 mt-2">
-            {requiredSkills.map((skill, index) => (
-              <div key={index} className="flex items-center gap-1.5 bg-gray-100 border border-gray-200 px-3 py-1.5 rounded-full text-sm">
-                <span>{skill}</span>
-                <button
-                  type="button"
-                  onClick={() => removeSkill(index)}
-                  className="text-gray-400 hover:text-red-500 font-bold ml-1"
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
 
         <button
           onClick={createStartup}
